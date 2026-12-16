@@ -1,4 +1,3 @@
-import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -15,33 +14,21 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-const ALLOWED_MIME_TYPES = new Set([
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
   'image/jpeg',
   'image/png',
   'image/webp',
   'image/gif',
 ]);
 
-const MIME_TO_EXT = {
-  'image/jpeg': '.jpg',
-  'image/png': '.png',
-  'image/webp': '.webp',
-  'image/gif': '.gif',
-};
+const ALLOWED_VIDEO_MIME_TYPES = new Set([
+  'video/mp4',
+  'video/webm',
+  'video/quicktime',
+]);
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, uploadsDir);
-  },
-  filename: (_req, file, cb) => {
-    const ext = MIME_TO_EXT[file.mimetype] || '.png';
-    const uniqueName = `zentra-${Date.now()}-${crypto.randomBytes(8).toString('hex')}${ext}`;
-    cb(null, uniqueName);
-  },
-});
-
-const fileFilter = (_req, file, cb) => {
-  if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
+const imageFileFilter = (_req, file, cb) => {
+  if (!ALLOWED_IMAGE_MIME_TYPES.has(file.mimetype)) {
     cb(
       new ApiError(
         400,
@@ -52,29 +39,6 @@ const fileFilter = (_req, file, cb) => {
   }
   cb(null, true);
 };
-
-const ALLOWED_VIDEO_MIME_TYPES = new Set([
-  'video/mp4',
-  'video/webm',
-  'video/quicktime',
-]);
-
-const VIDEO_MIME_TO_EXT = {
-  'video/mp4': '.mp4',
-  'video/webm': '.webm',
-  'video/quicktime': '.mov',
-};
-
-const videoStorage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, uploadsDir);
-  },
-  filename: (_req, file, cb) => {
-    const ext = VIDEO_MIME_TO_EXT[file.mimetype] || '.mp4';
-    const uniqueName = `zentra-video-${Date.now()}-${crypto.randomBytes(8).toString('hex')}${ext}`;
-    cb(null, uniqueName);
-  },
-});
 
 const videoFileFilter = (_req, file, cb) => {
   if (!ALLOWED_VIDEO_MIME_TYPES.has(file.mimetype)) {
@@ -90,8 +54,8 @@ const videoFileFilter = (_req, file, cb) => {
 };
 
 export const uploadImage = multer({
-  storage,
-  fileFilter,
+  storage: multer.memoryStorage(),
+  fileFilter: imageFileFilter,
   limits: {
     fileSize: env.maxUploadSizeBytes,
     files: 1,
@@ -99,11 +63,10 @@ export const uploadImage = multer({
 });
 
 export const uploadVideo = multer({
-  storage: videoStorage,
+  storage: multer.memoryStorage(),
   fileFilter: videoFileFilter,
   limits: {
     fileSize: 50 * 1024 * 1024,
     files: 1,
   },
 });
-

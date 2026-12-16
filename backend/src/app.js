@@ -7,7 +7,6 @@ import env from './config/env.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { apiLimiter } from './middleware/rateLimiters.js';
 import { sanitizeRequest } from './middleware/sanitize.js';
-import { uploadsDir } from './middleware/upload.js';
 import authRoutes from './routes/authRoutes.js';
 import blogRoutes from './routes/blogRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
@@ -51,8 +50,6 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(cookieParser());
 app.use(hpp());
 app.use(sanitizeRequest);
-
-app.use('/uploads', express.static(uploadsDir));
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({

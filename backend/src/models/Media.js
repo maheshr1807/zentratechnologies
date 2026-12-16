@@ -25,6 +25,16 @@ const mediaSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    cloudinaryId: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    resourceType: {
+      type: String,
+      enum: ['image', 'video'],
+      default: 'image',
+    },
     altText: {
       type: String,
       default: '',

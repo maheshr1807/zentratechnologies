@@ -42,6 +42,11 @@ const env = {
   ),
   resetTokenExpiresMinutes:
     Number(process.env.RESET_TOKEN_EXPIRES_MINUTES) || 15,
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME || '',
+    apiKey: process.env.CLOUDINARY_API_KEY || '',
+    apiSecret: process.env.CLOUDINARY_API_SECRET || '',
+  },
   smtp: {
     host: process.env.SMTP_HOST || '',
     port: Number(process.env.SMTP_PORT) || 587,
