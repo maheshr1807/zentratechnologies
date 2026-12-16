@@ -6,6 +6,8 @@ export const notFound = (req, _res, next) => {
 };
 
 export const errorHandler = (err, _req, res, _next) => {
+  console.error('[BACKEND ERROR]', err);
+
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal server error';
   let details = err.details || null;
