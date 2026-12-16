@@ -20,9 +20,7 @@ import testimonialRoutes from './routes/testimonialRoutes.js';
 
 const app = express();
 
-if (env.trustProxy) {
-  app.set('trust proxy', 1);
-}
+app.set('trust proxy', 1);
 
 app.use(
   helmet({
