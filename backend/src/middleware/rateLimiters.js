@@ -48,6 +48,9 @@ export const apiLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   skip: skipInTest,
+  validate: {
+    xForwardedForHeader: false,
+  },
   message: {
     success: false,
     message: 'Rate limit exceeded. Please slow down your requests.',
